@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -265,7 +264,7 @@
             <div class="card">
                 <div class="card-icon">📦</div>
                 <p>Units Sold</p>
-                <h2>{{ sales|sum(attribute='quantity_sold') }}</h2>
+                <h2>{{ sales|sum(attribute='quantity') }}</h2>
             </div>
 
         </div>
@@ -314,7 +313,7 @@
 
                             <td>
                                 <span class="quantity">
-                                    {{ sale.quantity_sold }}
+                                    {{ sale.quantity }}
                                 </span>
                             </td>
 
