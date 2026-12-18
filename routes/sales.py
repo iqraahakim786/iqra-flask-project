@@ -12,7 +12,7 @@ def show_sales():
     cursor = connection.cursor(dictionary=True)
 
     cursor.execute("""
-        SELECT sales.*, products.product_name
+        SELECT sales.*, products.name AS product_name
         FROM sales
         JOIN products
         ON sales.product_id = products.product_id
