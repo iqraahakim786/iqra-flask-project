@@ -64,7 +64,7 @@
             <div class="card">
                 <div class="card-icon">📦</div>
                 <p>Total Items Purchased</p>
-                <h2>{{ purchases|sum(attribute='quantity_purchased') }}</h2>
+                <h2>{{ purchases|sum(attribute='quantity') }}</h2>
             </div>
             <div class="card">
                 <div class="card-icon">📅</div>
@@ -98,7 +98,7 @@
                         <tr>
                             <td>#{{ purchase.purchase_id }}</td>
                             <td class="product-name">{{ purchase.product_name }}</td>
-                            <td><span class="quantity">{{ purchase.quantity_purchased }}</span></td>
+                            <td><span class="quantity">{{ purchase.quantity }}</span></td>
                             <td>{{ purchase.purchase_date }}</td>
                         </tr>
                         {% else %}
