@@ -1,10 +1,8 @@
-
 from flask import Blueprint, render_template, request
 from database.db_connection import get_connection
 from models.demand_forecasting import predict_demand
 
 forecast = Blueprint('forecast', __name__)
-
 
 @forecast.route('/forecast', methods=['GET', 'POST'])
 def demand_forecast():
@@ -12,7 +10,7 @@ def demand_forecast():
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
-    cursor.execute("SELECT * FROM products")
+    cursor.execute("SELECT *, name AS product_name FROM products")
     products = cursor.fetchall()
 
     cursor.close()
