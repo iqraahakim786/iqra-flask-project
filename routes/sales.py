@@ -3,7 +3,6 @@ from database.db_connection import get_connection
 
 sales = Blueprint('sales', __name__)
 
-
 # Display Sales
 @sales.route('/sales')
 def show_sales():
@@ -25,7 +24,6 @@ def show_sales():
     connection.close()
 
     return render_template('sales.html', sales=all_sales)
-
 
 # Add New Sale
 @sales.route('/add-sale', methods=['GET', 'POST'])
@@ -61,7 +59,7 @@ def add_sale():
 
             cursor.execute(
                 """INSERT INTO sales
-                (product_id, quantity_sold, total_amount, sale_date)
+                (product_id, quantity, total_amount, sale_date)
                 VALUES (%s, %s, %s, CURDATE())""",
                 (product_id, quantity_sold, total_amount)
             )
@@ -82,7 +80,7 @@ def add_sale():
 
             return redirect(url_for('sales.show_sales'))
 
-    cursor.execute("SELECT * FROM products")
+    cursor.execute("SELECT *, name AS product_name FROM products")
     all_products = cursor.fetchall()
 
     cursor.close()
