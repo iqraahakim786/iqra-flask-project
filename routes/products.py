@@ -3,7 +3,6 @@ from database.db_connection import get_connection
 
 products = Blueprint('products', __name__)
 
-
 # Display Products
 @products.route('/products')
 def show_products():
@@ -11,7 +10,7 @@ def show_products():
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
-    cursor.execute("SELECT * FROM products")
+    cursor.execute("SELECT *, name AS product_name FROM products")
     all_products = cursor.fetchall()
 
     # Check Low Stock Products
@@ -31,7 +30,6 @@ def show_products():
         low_stock_products=low_stock_products
     )
 
-
 # Add New Product
 @products.route('/add-product', methods=['GET', 'POST'])
 def add_product():
@@ -49,7 +47,7 @@ def add_product():
 
         cursor.execute(
             """INSERT INTO products
-            (product_name, category, price, quantity, reorder_level)
+            (name, category, price, quantity, reorder_level)
             VALUES (%s, %s, %s, %s, %s)""",
             (product_name, category, price, quantity, reorder_level)
         )
@@ -61,7 +59,6 @@ def add_product():
         return redirect(url_for('products.show_products'))
 
     return render_template('add_product.html')
-
 
 # Edit Product
 @products.route('/edit-product/<int:product_id>', methods=['GET', 'POST'])
@@ -80,7 +77,7 @@ def edit_product(product_id):
 
         cursor.execute(
             """UPDATE products
-            SET product_name=%s,
+            SET name=%s,
                 category=%s,
                 price=%s,
                 quantity=%s,
@@ -97,7 +94,7 @@ def edit_product(product_id):
         return redirect(url_for('products.show_products'))
 
     cursor.execute(
-        "SELECT * FROM products WHERE product_id=%s",
+        "SELECT *, name AS product_name FROM products WHERE product_id=%s",
         (product_id,)
     )
 
@@ -107,7 +104,6 @@ def edit_product(product_id):
     connection.close()
 
     return render_template('edit_product.html', product=product)
-
 
 # Delete Product
 @products.route('/delete-product/<int:product_id>')
