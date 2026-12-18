@@ -1,90 +1,128 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from database.db_connection import get_connection
-
-purchases = Blueprint('purchases', __name__)
-
-# Display Purchases
-@purchases.route('/purchases')
-def show_purchases():
-
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    cursor.execute("""
-        SELECT purchases.*, products.name AS product_name
-        FROM purchases
-        JOIN products
-        ON purchases.product_id = products.product_id
-        ORDER BY purchases.purchase_id DESC
-    """)
-
-    all_purchases = cursor.fetchall()
-
-    cursor.close()
-    connection.close()
-
-    return render_template(
-        'purchases.html',
-        purchases=all_purchases
-    )
-
-# Add New Purchase
-@purchases.route('/add-purchase', methods=['GET', 'POST'])
-def add_purchase():
-
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    if request.method == 'POST':
-
-        product_id = request.form['product_id']
-        quantity_purchased = int(request.form['quantity_purchased'])
-
-        cursor.execute(
-            "SELECT * FROM products WHERE product_id = %s",
-            (product_id,)
-        )
-
-        product = cursor.fetchone()
-
-        if product is None:
-            flash("Product not found!")
-
-        elif quantity_purchased <= 0:
-            flash("Enter a valid quantity!")
-
-        else:
-
-            cursor.execute(
-                """INSERT INTO purchases
-                (product_id, quantity, purchase_date)
-                VALUES (%s, %s, CURDATE())""",
-                (product_id, quantity_purchased)
-            )
-
-            cursor.execute(
-                """UPDATE products
-                SET quantity = quantity + %s
-                WHERE product_id = %s""",
-                (quantity_purchased, product_id)
-            )
-
-            connection.commit()
-
-            cursor.close()
-            connection.close()
-
-            flash("Purchase added successfully!")
-
-            return redirect(url_for('purchases.show_purchases'))
-
-    cursor.execute("SELECT *, name AS product_name FROM products")
-    all_products = cursor.fetchall()
-
-    cursor.close()
-    connection.close()
-
-    return render_template(
-        'add_purchase.html',
-        products=all_products
-    )
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StockSmart - Purchases</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f3f5fa; font-family: Arial, sans-serif; color: #25334a; }
+        .sidebar { width: 230px; height: 100vh; background: #172554; position: fixed; left: 0; top: 0; padding: 25px 15px; color: white; }
+        .logo { font-size: 25px; font-weight: bold; margin-bottom: 40px; padding-left: 12px; }
+        .sidebar a { display: block; color: #dbeafe; text-decoration: none; padding: 14px; border-radius: 8px; margin-bottom: 8px; }
+        .sidebar a:hover, .sidebar .active { background: #2563eb; color: white; }
+        .main { margin-left: 230px; padding: 30px; }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .header h1 { margin: 0; color: #172554; }
+        .header p { color: #778399; }
+        .add-btn { background: #2563eb; color: white; padding: 13px 20px; border-radius: 9px; text-decoration: none; font-weight: bold; }
+        .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 28px 0; }
+        .card { background: white; padding: 22px; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); }
+        .card p { color: #778399; margin: 10px 0; }
+        .card h2 { margin: 0; font-size: 28px; color: #172554; }
+        .card-icon { font-size: 28px; }
+        .purchase-section { background: white; padding: 24px; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); }
+        .section-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+        .section-top h2 { margin: 0; }
+        .search { padding: 12px; border: 1px solid #dce2ed; border-radius: 8px; width: 250px; outline: none; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background: #f1f5fb; color: #526078; padding: 15px; text-align: left; }
+        td { padding: 15px; border-bottom: 1px solid #edf0f5; }
+        tr:hover { background: #f8faff; }
+        .product-name { font-weight: bold; color: #172554; }
+        .quantity { background: #dbeafe; color: #1d4ed8; padding: 7px 12px; border-radius: 20px; display: inline-block; }
+        .back { display: inline-block; margin-top: 22px; color: #2563eb; text-decoration: none; font-weight: bold; }
+        .empty { text-align: center; padding: 25px; color: #778399; }
+        @media(max-width: 800px) { .sidebar { width: 100%; height: auto; position: relative; } .main { margin-left: 0; padding: 18px; } .cards { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">📦 StockSmart</div>
+        <a href="/">🏠 Dashboard</a>
+        <a href="/products">📦 Products</a>
+        <a href="/sales">💰 Sales</a>
+        <a href="/purchases" class="active">🛒 Purchases</a>
+        <a href="/forecast">📈 AI Forecast</a>
+        <a href="/reports">📊 Reports</a>
+        <a href="/logout">🚪 Logout</a>
+    </div>
+    <div class="main">
+        <div class="header">
+            <div>
+                <h1>Purchase Management</h1>
+                <p>Track and manage your inventory purchases.</p>
+            </div>
+            <a href="/add-purchase" class="add-btn">+ Add New Purchase</a>
+        </div>
+        <div class="cards">
+            <div class="card">
+                <div class="card-icon">🛒</div>
+                <p>Total Purchases</p>
+                <h2>{{ purchases|length }}</h2>
+            </div>
+            <div class="card">
+                <div class="card-icon">📦</div>
+                <p>Total Items Purchased</p>
+                <h2>{{ purchases|sum(attribute='quantity_purchased') }}</h2>
+            </div>
+            <div class="card">
+                <div class="card-icon">📅</div>
+                <p>Latest Purchase</p>
+                <h2 style="font-size: 19px;">
+                    {% if purchases %}
+                        {{ purchases[0].purchase_date }}
+                    {% else %}
+                        No Records
+                    {% endif %}
+                </h2>
+            </div>
+        </div>
+        <div class="purchase-section">
+            <div class="section-top">
+                <h2>📊 Purchase Records</h2>
+                <input type="text" id="searchInput" class="search" placeholder="🔍 Search purchases..." onkeyup="searchPurchases()">
+            </div>
+            <div class="table-wrap">
+                <table id="purchaseTable">
+                    <thead>
+                        <tr>
+                            <th>Purchase ID</th>
+                            <th>Product Name</th>
+                            <th>Quantity Purchased</th>
+                            <th>Purchase Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for purchase in purchases %}
+                        <tr>
+                            <td>#{{ purchase.purchase_id }}</td>
+                            <td class="product-name">{{ purchase.product_name }}</td>
+                            <td><span class="quantity">{{ purchase.quantity_purchased }}</span></td>
+                            <td>{{ purchase.purchase_date }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="empty">No purchase records available yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <a href="/" class="back">← Back to Dashboard</a>
+    </div>
+    <script>
+        function searchPurchases() {
+            let input = document.getElementById("searchInput");
+            let filter = input.value.toLowerCase();
+            let table = document.getElementById("purchaseTable");
+            let rows = table.getElementsByTagName("tr");
+            for (let i = 1; i < rows.length; i++) {
+                let text = rows[i].innerText.toLowerCase();
+                rows[i].style.display = text.includes(filter) ? "" : "none";
+            }
+        }
+    </script>
+</body>
+</html>
