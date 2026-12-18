@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockSmart Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fc;
+    color: #263445;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 245px;
+    background: #111c35;
+    color: white;
+    padding: 28px 18px;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 45px;
+}
+
+.logo span {
+    color: #60a5fa;
+}
+
+.menu-title {
+    color: #8290aa;
+    font-size: 11px;
+    margin: 25px 10px 12px;
+    letter-spacing: 1px;
+}
+
+.sidebar a {
+    display: block;
+    color: #dbeafe;
+    text-decoration: none;
+    padding: 14px;
+    margin: 7px 0;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #2563eb;
+    color: white;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.header h1 {
+    color: #172554;
+    font-size: 28px;
+}
+
+.header p {
+    color: #64748b;
+    margin-top: 7px;
+}
+
+.profile {
+    background: white;
+    padding: 13px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    font-weight: bold;
+}
+
+/* WELCOME BANNER */
+.welcome {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #1d4ed8, #6d28d9);
+    color: white;
+    padding: 38px;
+    border-radius: 18px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 25px rgba(37,99,235,0.18);
+}
+
+.welcome h2 {
+    font-size: 29px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    color: #e0e7ff;
+    line-height: 1.7;
+    max-width: 550px;
+    font-size: 15px;
+}
+
+.welcome-icon {
+    position: absolute;
+    right: 45px;
+    top: 20px;
+    font-size: 100px;
+    opacity: 0.18;
+}
+
+/* SECTION */
+.section-heading {
+    color: #172554;
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+/* STAT CARDS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: white;
+    padding: 23px;
+    border-radius: 15px;
+    border: 1px solid #e9edf5;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+    transition: 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 24px;
+    margin-bottom: 17px;
+}
+
+.stat-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.stat-card h2 {
+    font-size: 27px;
+    color: #172554;
+}
+
+.blue .stat-icon { background: #dbeafe; }
+.green .stat-icon { background: #d1fae5; }
+.purple .stat-icon { background: #ede9fe; }
+.orange .stat-icon { background: #fef3c7; }
+
+/* MODULE CARDS */
+.modules {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.module-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #e9edf5;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+    transition: 0.3s;
+}
+
+.module-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.module-icon {
+    font-size: 32px;
+    margin-bottom: 17px;
+}
+
+.module-card h3 {
+    color: #172554;
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.module-card p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 45px;
+    margin-bottom: 20px;
+}
+
+.module-card a {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+.module-card a:hover {
+    background: #1d4ed8;
+}
+
+.footer {
+    text-align: center;
+    color: #94a3b8;
+    margin-top: 40px;
+    padding: 20px;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1050px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .modules {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 18px;
+    }
+
+    .logo {
+        margin-bottom: 15px;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .main {
+        padding: 18px;
+    }
+
+    .stats,
+    .modules {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome {
+        padding: 25px;
+    }
+
+    .welcome h2 {
+        font-size: 23px;
+    }
+
+    .welcome-icon {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="logo">Stock<span>Smart</span></div>
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <a href="/" class="active">🏠 Dashboard</a>
+    <a href="/products">📦 Products</a>
+    <a href="/sales">💰 Sales</a>
+    <a href="/purchases">🛒 Purchases</a>
+    <a href="/forecast">🤖 AI Forecasting</a>
+    <a href="/reports">📊 Sales Reports</a>
+
+    <div class="menu-title">ACCOUNT</div>
+    <a href="/logout">🚪 Logout</a>
+
+</aside>
+
+<main class="main">
+
+    <div class="header">
+        <div>
+            <h1>Dashboard Overview</h1>
+            <p>Manage your inventory business in one place.</p>
+        </div>
+
+        <div class="profile">
+            👤 {{ session.get('user_name', 'User') }}
+        </div>
+    </div>
+
+    <div class="welcome">
+        <div class="welcome-icon">📦</div>
+        <h2>Welcome to StockSmart!</h2>
+        <p>
+            Your smart inventory management system.
+            Manage products, track sales, monitor stock
+            and predict future demand easily.
+        </p>
+    </div>
+
+    <h2 class="section-heading">Business Overview</h2>
+
+    <div class="stats">
+
+        <div class="stat-card blue">
+            <div class="stat-icon">📦</div>
+            <p>Total Products</p>
+            <h2>{{ total_products }}</h2>
+        </div>
+
+        <div class="stat-card green">
+            <div class="stat-icon">📊</div>
+            <p>Available Stock</p>
+            <h2>{{ available_stock }}</h2>
+        </div>
+
+        <div class="stat-card purple">
+            <div class="stat-icon">💰</div>
+            <p>Total Sales</p>
+            <h2>₹{{ total_sales }}</h2>
+        </div>
+
+        <div class="stat-card orange">
+            <div class="stat-icon">⚠️</div>
+            <p>Low Stock Products</p>
+            <h2>{{ low_stock_products }}</h2>
+        </div>
+
+    </div>
+
+    <h2 class="section-heading">Manage Your Business</h2>
+
+    <div class="modules">
+
+        <div class="module-card">
+            <div class="module-icon">📦</div>
+            <h3>Product Management</h3>
+            <p>Add, update, delete and manage your products.</p>
+            <a href="/products">Open Products →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="module-icon">💰</div>
+            <h3>Sales Management</h3>
+            <p>Record sales and track sold product quantities.</p>
+            <a href="/sales">Open Sales →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="module-icon">🛒</div>
+            <h3>Purchase Management</h3>
+            <p>Manage purchases and update available stock.</p>
+            <a href="/purchases">Open Purchases →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="module-icon">🤖</div>
+            <h3>AI Demand Forecasting</h3>
+            <p>Estimate future product demand using machine learning.</p>
+            <a href="/forecast">Open Forecast →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="module-icon">📈</div>
+            <h3>Sales Reports</h3>
+            <p>View total sales and product-wise sales information.</p>
+            <a href="/reports">View Reports →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="module-icon">⚠️</div>
+            <h3>Stock Monitoring</h3>
+            <p>Check your current stock levels from the dashboard.</p>
+            <a href="/products">Check Stock →</a>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        © 2026 StockSmart | Smart Inventory Management System
+    </div>
+
+</main>
+</div>
+
+</body>
+</html>

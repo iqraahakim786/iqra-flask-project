@@ -1,0 +1,334 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StockSmart - AI Forecasting</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5fa;
+            font-family: Arial, sans-serif;
+            color: #25334a;
+        }
+
+        .sidebar {
+            width: 230px;
+            height: 100vh;
+            background: #172554;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 25px 15px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            padding-left: 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar .active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #172554;
+        }
+
+        .header p {
+            color: #778399;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #312e81, #2563eb);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin: 25px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hero h2 {
+            font-size: 27px;
+            margin-top: 0;
+        }
+
+        .hero p {
+            color: #dbeafe;
+            line-height: 1.6;
+        }
+
+        .hero-icon {
+            font-size: 65px;
+        }
+
+        .forecast-box {
+            background: white;
+            max-width: 750px;
+            margin: 25px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .forecast-box h2 {
+            color: #172554;
+            margin-top: 0;
+        }
+
+        .forecast-box p {
+            color: #778399;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 20px 0 10px;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce2ed;
+            border-radius: 8px;
+            background: white;
+            font-size: 15px;
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(90deg, #4338ca, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .predict-btn:hover {
+            opacity: 0.9;
+        }
+
+        .result {
+            background: #f1f5ff;
+            padding: 22px;
+            border-radius: 12px;
+            margin-top: 25px;
+            border-left: 5px solid #4f46e5;
+        }
+
+        .result h3 {
+            color: #312e81;
+        }
+
+        .prediction-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .prediction-item {
+            background: white;
+            padding: 15px;
+            border-radius: 9px;
+            color: #25334a;
+            border: 1px solid #e5e7eb;
+        }
+
+        .prediction-item strong {
+            color: #2563eb;
+        }
+
+        .chart {
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media(max-width: 800px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .prediction-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+
+        <div class="logo">📦 StockSmart</div>
+
+        <a href="/">🏠 Dashboard</a>
+        <a href="/products">📦 Products</a>
+        <a href="/sales">💰 Sales</a>
+        <a href="/purchases">🛒 Purchases</a>
+        <a href="/forecast" class="active">📈 AI Forecast</a>
+        <a href="/reports">📊 Reports</a>
+        <a href="/logout">🚪 Logout</a>
+
+    </div>
+
+    <div class="main">
+
+        <div class="header">
+            <h1>AI Demand Forecasting</h1>
+            <p>Predict future product demand using machine learning.</p>
+        </div>
+
+        <div class="hero">
+
+            <div>
+                <h2>🤖 Smart Demand Prediction</h2>
+
+                <p>
+                    Analyse product demand and estimate future stock
+                    requirements with our AI forecasting system.
+                </p>
+            </div>
+
+            <div class="hero-icon">📊</div>
+
+        </div>
+
+        <div class="forecast-box">
+
+            <h2>📈 Generate Forecast</h2>
+
+            <p>Select a product to estimate its demand for the next 7 days.</p>
+
+            <form method="POST">
+
+                <label>Select Product</label>
+
+                <select name="product_id" required>
+
+                    <option value="">Select Product</option>
+
+                    {% for product in products %}
+
+                    <option value="{{ product.product_id }}">
+                        {{ product.product_name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit" class="predict-btn">
+                    ✨ Predict Demand
+                </button>
+
+            </form>
+
+            {% if result %}
+
+            <div class="result">
+
+                <h3>🎯 {{ result.message }}</h3>
+
+                {% if result.predictions %}
+
+                    <h4>Estimated Demand for Next 7 Days</h4>
+
+                    <div class="prediction-list">
+
+                        {% for prediction in result.predictions %}
+
+                        <div class="prediction-item">
+                            📅 Day {{ loop.index }}
+                            <br><br>
+                            <strong>{{ prediction }}</strong> Units
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <h4>📊 Demand Forecast Graph</h4>
+
+                    <img
+                        src="{{ url_for('static', filename=result.chart) }}?v={{ range(1, 100000) | random }}"
+                        class="chart"
+                        alt="Demand Forecast Graph"
+                    >
+
+                    <p>
+                        Note: These are estimated values, not guaranteed
+                        future sales.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <a href="/" class="back">← Back to Dashboard</a>
+
+    </div>
+
+</body>
+</html>

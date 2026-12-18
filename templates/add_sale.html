@@ -1,0 +1,90 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StockSmart - Add Sale</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .sale-box {
+            background: white;
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .sale-box select,
+        .sale-box input {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .sale-box button {
+            width: 100%;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>StockSmart</h1>
+
+    <div class="sale-box">
+
+        <h2>Add New Sale</h2>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p style="color:red;">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Select Product</label>
+
+            <select name="product_id" required>
+
+                <option value="">Select Product</option>
+
+                {% for product in products %}
+
+                <option value="{{ product.product_id }}">
+                    {{ product.product_name }}
+                    (Stock: {{ product.quantity }})
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <br><br>
+
+            <label>Quantity Sold</label>
+
+            <input
+                type="number"
+                name="quantity_sold"
+                placeholder="Enter Quantity"
+                min="1"
+                required
+            >
+
+            <button type="submit">Add Sale</button>
+
+        </form>
+
+        <br>
+
+        <a href="/sales">Back to Sales</a>
+
+    </div>
+
+</body>
+</html>

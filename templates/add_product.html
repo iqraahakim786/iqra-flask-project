@@ -1,0 +1,327 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockSmart - Add Product</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fc;
+    color: #263445;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: #111c35;
+    color: white;
+    padding: 28px 18px;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 45px;
+}
+
+.logo span {
+    color: #60a5fa;
+}
+
+.menu-title {
+    color: #8290aa;
+    font-size: 11px;
+    margin: 25px 10px 12px;
+}
+
+.sidebar a {
+    display: block;
+    color: #dbeafe;
+    text-decoration: none;
+    padding: 14px;
+    margin: 7px 0;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #2563eb;
+    color: white;
+}
+
+.main {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+}
+
+.header {
+    margin-bottom: 28px;
+}
+
+.header h1 {
+    color: #172554;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #64748b;
+}
+
+.form-card {
+    background: white;
+    max-width: 750px;
+    padding: 32px;
+    border-radius: 16px;
+    border: 1px solid #e9edf5;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+.form-card h2 {
+    color: #172554;
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.form-card .description {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    color: #334155;
+    margin-bottom: 9px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dbe2ef;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    background: #f8fafc;
+}
+
+input:focus {
+    border-color: #2563eb;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.submit-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.submit-btn:hover {
+    background: #1d4ed8;
+}
+
+.cancel-btn {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 13px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    color: #94a3b8;
+    margin-top: 35px;
+    font-size: 13px;
+}
+
+@media(max-width: 700px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 18px;
+    }
+
+    .logo {
+        margin-bottom: 15px;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .main {
+        padding: 20px;
+    }
+
+    .form-card {
+        padding: 22px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="logo">Stock<span>Smart</span></div>
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <a href="/">🏠 Dashboard</a>
+    <a href="/products" class="active">📦 Products</a>
+    <a href="/sales">💰 Sales</a>
+    <a href="/purchases">🛒 Purchases</a>
+    <a href="/forecast">🤖 AI Forecasting</a>
+    <a href="/reports">📊 Sales Reports</a>
+
+    <div class="menu-title">ACCOUNT</div>
+    <a href="/logout">🚪 Logout</a>
+
+</aside>
+
+<main class="main">
+
+    <div class="header">
+        <h1>➕ Add New Product</h1>
+        <p>Add a new product to your inventory.</p>
+    </div>
+
+    <div class="form-card">
+
+        <h2>Product Information</h2>
+
+        <p class="description">
+            Enter the details below to add a product.
+        </p>
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text"
+                       name="product_name"
+                       placeholder="Enter product name"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <input type="text"
+                       name="category"
+                       placeholder="Enter product category"
+                       required>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Price (₹)</label>
+                    <input type="number"
+                           name="price"
+                           placeholder="Enter price"
+                           min="0"
+                           step="0.01"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number"
+                           name="quantity"
+                           placeholder="Enter quantity"
+                           min="0"
+                           required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Reorder Level</label>
+                <input type="number"
+                       name="reorder_level"
+                       placeholder="Enter minimum stock level"
+                       min="0"
+                       value="5"
+                       required>
+            </div>
+
+            <div class="buttons">
+                <button type="submit" class="submit-btn">
+                    Save Product
+                </button>
+
+                <a href="/products" class="cancel-btn">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="footer">
+        © 2026 StockSmart | Smart Inventory Management System
+    </div>
+
+</main>
+</div>
+
+</body>
+</html>
