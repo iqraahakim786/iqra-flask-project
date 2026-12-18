@@ -3,7 +3,6 @@ from database.db_connection import get_connection
 
 purchases = Blueprint('purchases', __name__)
 
-
 # Display Purchases
 @purchases.route('/purchases')
 def show_purchases():
@@ -12,7 +11,7 @@ def show_purchases():
     cursor = connection.cursor(dictionary=True)
 
     cursor.execute("""
-        SELECT purchases.*, products.product_name
+        SELECT purchases.*, products.name AS product_name
         FROM purchases
         JOIN products
         ON purchases.product_id = products.product_id
@@ -28,7 +27,6 @@ def show_purchases():
         'purchases.html',
         purchases=all_purchases
     )
-
 
 # Add New Purchase
 @purchases.route('/add-purchase', methods=['GET', 'POST'])
@@ -80,7 +78,7 @@ def add_purchase():
 
             return redirect(url_for('purchases.show_purchases'))
 
-    cursor.execute("SELECT * FROM products")
+    cursor.execute("SELECT *, name AS product_name FROM products")
     all_products = cursor.fetchall()
 
     cursor.close()
