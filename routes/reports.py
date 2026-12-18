@@ -3,7 +3,6 @@ from database.db_connection import get_connection
 
 reports = Blueprint('reports', __name__)
 
-
 @reports.route('/reports')
 def sales_reports():
 
@@ -18,7 +17,7 @@ def sales_reports():
     total_sales = cursor.fetchone()['total_sales']
 
     cursor.execute("""
-        SELECT COALESCE(SUM(quantity_sold), 0) AS total_quantity
+        SELECT COALESCE(SUM(quantity), 0) AS total_quantity
         FROM sales
     """)
 
@@ -26,13 +25,13 @@ def sales_reports():
 
     cursor.execute("""
         SELECT
-            products.product_name,
-            SUM(sales.quantity_sold) AS quantity_sold,
+            products.name AS product_name,
+            SUM(sales.quantity) AS quantity_sold,
             SUM(sales.total_amount) AS total_amount
         FROM sales
         JOIN products
         ON sales.product_id = products.product_id
-        GROUP BY products.product_id, products.product_name
+        GROUP BY products.product_id, products.name
         ORDER BY total_amount DESC
     """)
 
