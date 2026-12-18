@@ -9,7 +9,6 @@ import matplotlib.pyplot as plt
 from sklearn.linear_model import LinearRegression
 from database.db_connection import get_connection
 
-
 def predict_demand(product_id):
 
     connection = get_connection()
@@ -17,7 +16,7 @@ def predict_demand(product_id):
     query = """
         SELECT
             DATE(sale_date) AS sale_date,
-            SUM(quantity_sold) AS total_quantity
+            SUM(quantity) AS total_quantity
         FROM sales
         WHERE product_id = %s
         GROUP BY DATE(sale_date)
