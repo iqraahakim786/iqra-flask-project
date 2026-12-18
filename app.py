@@ -21,13 +21,66 @@ app.register_blueprint(purchases)
 app.register_blueprint(forecast)
 app.register_blueprint(reports)
 
+def init_db():
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                user_id INT AUTO_INCREMENT PRIMARY KEY,
+                name VARCHAR(100) NOT NULL,
+                email VARCHAR(150) NOT NULL UNIQUE,
+                password VARCHAR(255) NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS products (
+                product_id INT AUTO_INCREMENT PRIMARY KEY,
+                name VARCHAR(150) NOT NULL,
+                category VARCHAR(100),
+                price DECIMAL(10,2) DEFAULT 0,
+                cost_price DECIMAL(10,2) DEFAULT 0,
+                quantity INT DEFAULT 0,
+                reorder_level INT DEFAULT 5,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS sales (
+                sale_id INT AUTO_INCREMENT PRIMARY KEY,
+                product_id INT,
+                quantity INT DEFAULT 1,
+                total_amount DECIMAL(10,2) DEFAULT 0,
+                sale_date DATE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS purchases (
+                purchase_id INT AUTO_INCREMENT PRIMARY KEY,
+                product_id INT,
+                quantity INT DEFAULT 1,
+                total_amount DECIMAL(10,2) DEFAULT 0,
+                purchase_date DATE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.commit()
+        cursor.close()
+        connection.close()
+        print("Tables created / already exist")
+    except Exception as e:
+        print("Init DB Error:", e)
+
+init_db()
+
 # Dashboard
 @app.route('/')
 def home():
     if 'user_id' not in session:
         return redirect(url_for('auth.login'))
 
-    # Agar DB connect na ho, to 0 dikhao, crash mat karo
     try:
         connection = get_connection()
         cursor = connection.cursor(dictionary=True)
